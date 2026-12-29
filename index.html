@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portail BAC 2027 — Terminale C & D</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .container { width: 100%; max-width: 600px; margin: auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+  .center { text-align: center; }
+  .lock-icon { font-size: 42px; margin-bottom: 12px; }
+  h1 { font-size: 1.5rem; margin-bottom: 6px; color: #fff; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  input[type="text"] {
+    width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 1rem; text-align: center; letter-spacing: 2px; margin-bottom: 14px;
+  }
+  .btn {
+    width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: 0.2s; color: #fff; background: var(--primary);
+  }
+  .btn:hover { background: var(--primary-hover); }
+  .btn-secondary { background: #334155; margin-top: 10px; }
+  .btn-accent { background: var(--accent); }
+  .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+  .badge { display: inline-block; background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; margin-bottom: 12px; }
+  .subject-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+  .subject-btn {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    text-align: left; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .subject-btn:hover { border-color: var(--primary); }
+  .subject-title { font-weight: 700; font-size: 1.05rem; }
+  .subject-meta { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .timer { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .q-card { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .q-title { font-weight: 600; margin-bottom: 12px; line-height: 1.45; }
+  .option {
+    display: block; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.15s;
+  }
+  .option:hover { background: #1e293b; }
+  .option input { margin-right: 10px; accent-color: var(--primary); }
+  .score-box { background: #0f172a; border: 2px solid var(--primary); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
+  .score-big { font-size: 2.4rem; font-weight: 800; color: var(--primary); }
+  .corr-item { background: #0f172a; border-left: 4px solid var(--border); padding: 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.92rem; }
+  .corr-ok { border-left-color: var(--primary); }
+  .corr-ko { border-left-color: var(--danger); }
+  .expl { margin-top: 8px; color: #cbd5e1; background: #1e293b; padding: 10px; border-radius: 6px; font-size: 0.88rem; line-height: 1.4; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="lock-screen" class="card center">
+    <div class="lock-icon">🔒</div>
+    <h1>Portail BAC 2027</h1>
+    <p class="subtitle">Terminale C & D — Espace de préparation (OBC Cameroun)</p>
+    <p style="font-size:0.9rem; margin-bottom:14px;">Entre le mot de passe pour accéder aux QCM.</p>
+    <input type="text" id="pwd-input" placeholder="Mot de passe" autocomplete="off">
+    <button class="btn" onclick="checkPassword()">Déverrouiller</button>
+    <p id="pwd-error" class="error-msg">Mot de passe incorrect. Vérifie ton code d'accès.</p>
+    <p class="subtitle" style="margin-top:16px; margin-bottom:0; font-size:0.8rem;">Accès réservé aux apprenants autorisés</p>
+  </div>
+
+  <div id="menu-screen" class="card hidden">
+    <span class="badge">Programme officiel (Cameroun) · 10 questions/matière</span>
+    <h1>Choisis ta matière pour commencer</h1>
+    <p class="subtitle">Chaque série contient <strong>10 questions inédites</strong> (2 points par question, note sur 20), chronométrées sur <strong>15 minutes</strong>, avec correction détaillée étape par étape.</p>
+    <div class="subject-grid">
+      <button class="subject-btn" onclick="startQuiz('maths')">
+        <div>
+          <div class="subject-title">📐 Mathématiques</div>
+          <div class="subject-meta">Séries C & D · 10 Questions</div>
+        </div>
+        <span>➔</span>
+      </button>
+      <button class="subject-btn" onclick="startQuiz('physique')">
+        <div>
+          <div class="subject-title">⚡ Physique</div>
+          <div class="subject-meta">Séries C & D · 10 Questions</div>
+        </div>
+        <span>➔</span>
+      </button>
+      <button class="subject-btn" onclick="startQuiz('chimie')">
+        <div>
+          <div class="subject-title">🧪 Chimie</div>
+          <div class="subject-meta">Séries C & D · 10 Questions</div>
+        </div>
+        <span>➔</span>
+      </button>
+      <button class="subject-btn" onclick="startQuiz('svt')">
+        <div>
+          <div class="subject-title">🧬 SVT</div>
+          <div class="subject-meta">Série D · 10 Questions</div>
+        </div>
+        <span>➔</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="quiz-screen" class="card hidden">
+    <div class="top-bar">
+      <div>
+        <strong id="quiz-subject-name">Matière</strong>
+        <div style="font-size:0.8rem; color:var(--muted);">2 pts / question</div>
+      </div>
+      <div class="timer" id="timer-display">15:00</div>
+    </div>
+    <div id="questions-container"></div>
+    <button class="btn" onclick="submitQuiz()">Valider et voir ma note (/20)</button>
+    <button class="btn btn-secondary" onclick="backToMenu()">Retour aux matières</button>
+  </div>
+
+  <div id="result-screen" class="card hidden">
+    <div class="score-box">
+      <div style="font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Ta note finale</div>
+      <div class="score-big" id="final-score">0 / 20</div>
+      <div id="score-comment" style="margin-top:6px; font-size:0.92rem;"></div>
+    </div>
+    <h2 style="font-size:1.15rem; margin-bottom:12px;">Correction détaillée étape par étape</h2>
+    <div id="corrections-container"></div>
+    <button class="btn btn-accent" onclick="backToMenu()">Choisir une autre matière</button>
+  </div>
+</div>
+
+<script>
+const PASSWORD = "BAC2027";
+
+const quizData = {
+  maths: {
+    title: "Mathématiques (Séries C & D)",
+    questions: [
+      { q: "1. Quel est le module du nombre complexe z = 3 - 4i ?", opts: ["5", "7", "1", "25"], ans: 0, exp: "Étape 1 : |z| = √(a² + b²). Étape 2 : |z| = √(3² + (-4)²) = √(9 + 16) = √25 = 5." },
+      { q: "2. Quelle est la dérivée de la fonction f(x) = ln(2x + 1) sur ]-1/2 ; +∞[ ?", opts: ["1 / (2x + 1)", "2 / (2x + 1)", "2ln(2x + 1)", "1 / x"], ans: 1, exp: "La dérivée de ln(u) est u'/u. Ici u(x) = 2x + 1 donc u'(x) = 2. D'où f'(x) = 2 / (2x + 1)." },
+      { q: "3. Quelle est la limite de (e^x) / x quand x tend vers +∞ ?", opts: ["0", "1", "+∞", "-∞"], ans: 2, exp: "Par croissance comparée, l'exponentielle l'emporte toujours sur toute puissance de x en +∞. Donc lim = +∞." },
+      { q: "4. L'équation différentielle y' + 3y = 0 a pour solutions générales :", opts: ["y(x) = Ce^(3x)", "y(x) = Ce^(-3x)", "y(x) = 3x + C", "y(x) = Ce^(-x/3)"], ans: 1, exp: "Une équation de la forme y' + ay = 0 a pour solutions y(x) = C·e^(-ax). Avec a = 3, on obtient y(x) = Ce^(-3x)." },
+      { q: "5. Une primitive sur ℝ de f(x) = 4x³ - 2x + 5 est :", opts: ["12x² - 2", "x⁴ - x² + 5x", "x⁴ - 2x² + 5", "4x⁴ - x²"], ans: 1, exp: "La primitive de x^n est x^(n+1)/(n+1). Ainsi : 4(x⁴/4) - 2(x²/2) + 5x = x⁴ - x² + 5x." },
+      { q: "6. Dans une urne contenant 3 boules rouges et 2 boules vertes, on tire 2 boules simultanément. Quel est le nombre total de tirages possibles ?", opts: ["20", "10", "25", "6"], ans: 1, exp: "Tirage simultané = combinaison C(5,2) = (5 × 4) / (2 × 1) = 20 / 2 = 10 tirages." },
+      { q: "7. Quelle est la forme exponentielle du nombre complexe z = 1 + i ?", opts: ["√2 e^(iπ/4)", "2 e^(iπ/4)", "√2 e^(iπ/2)", "e^(iπ/4)"], ans: 0, exp: "Module : |z| = √(1² + 1²) = √2. Argument : cos(θ) = 1/√2 et sin(θ) = 1/√2, donc θ = π/4. D'où z = √2 e^(iπ/4)." },
+      { q: "8. Quelle est la valeur de l'intégrale ∫ de 0 à 1 de e^x dx ?", opts: ["e", "e - 1", "1", "e + 1"], ans: 1, exp: "Une primitive de e^x est e^x. On calcule [e^x] entre 0 et 1 : e¹ - e⁰ = e - 1." },
+      { q: "9. Si A et B sont deux événements indépendants tels que P(A) = 0,4 et P(B) = 0,5, alors P(A ∩ B) vaut :", opts: ["0,9", "0,2", "0,1", "0,45"], ans: 1, exp: "Puisque A et B sont indépendants, P(A ∩ B) = P(A) × P(B) = 0,4 × 0,5 = 0,2." },
+      { q: "10. La suite (Un) définie par Un = 3 × (1/2)^n est une suite :", opts: ["Arithmétique de raison 1/2", "Géométrique convergente vers 0", "Géométrique divergente", "Constante"], ans: 1, exp: "C'est une suite géométrique de raison q = 1/2. Comme -1 < q < 1, elle converge vers 0." }
+    ]
+  },
+  physique: {
+const rightLine = !isCorrect ? 'Bonne réponse : ' + goodText + '' : '';
+corrContainer.innerHTML +=
+'' +
+'' + item.q + '' +
+'Ta réponse : ' + userText + ' ' + icon + '' +
+rightLine +
+'💡 Explication : ' + item.exp + '' +
+'';
+});
+document.getElementById("quiz-screen").classList.add("hidden");
+document.getElementById("result-screen").classList.remove("hidden");
+document.getElementById("final-score").textContent = score + " / 20";
+let comment = "";
+if (score >= 16) comment = "Excellent niveau ! Tu es prêt(e) pour le Bac.";
+else if (score >= 12) comment = "Bon travail ! Révise les points manqués pour viser la mention.";
+else comment = "Continue de t'entraîner avec les corrections ci-dessous !";
+document.getElementById("score-comment").textContent = comment;
+window.scrollTo(0, 0);
+}
+function backToMenu() {
+clearInterval(timerInterval);
+document.getElementById("quiz-screen").classList.add("hidden");
+document.getElementById("result-screen").classList.add("hidden");
+document.getElementById("menu-screen").classList.remove("hidden");
+window.scrollTo(0, 0);
+}
